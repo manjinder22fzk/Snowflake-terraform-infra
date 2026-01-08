@@ -1,0 +1,28 @@
+name: Terraform Deploy DEV
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  terraform-dev:
+    runs-on: ubuntu-latest
+    environment: dev
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform apply (DEV)
+        env:
+          TF_VAR_env: dev
+          TF_VAR_snowflake_account: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          TF_VAR_snowflake_user: ${{ secrets.SNOWFLAKE_USER }}
+          TF_VAR_snowflake_role: ${{ secrets.SNOWFLAKE_ROLE }}
+          TF_VAR_snowflake_private_key: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+        run: |
+          cd infra/terraform/envs/dev
+          terraform init
+          terraform apply -auto-approve -var-file=dev.tfvars

@@ -1,0 +1,27 @@
+name: Terraform Deploy PROD
+
+on:
+  workflow_dispatch:
+
+jobs:
+  terraform-prod:
+    runs-on: ubuntu-latest
+    environment: prod
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform apply (PROD)
+        env:
+          TF_VAR_env: prod
+          TF_VAR_snowflake_account: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          TF_VAR_snowflake_user: ${{ secrets.SNOWFLAKE_USER }}
+          TF_VAR_snowflake_role: ${{ secrets.SNOWFLAKE_ROLE }}
+          TF_VAR_snowflake_private_key: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+        run: |
+          cd infra/terraform/envs/prod
+          terraform init
+          terraform apply -auto-approve -var-file=prod.tfvars
